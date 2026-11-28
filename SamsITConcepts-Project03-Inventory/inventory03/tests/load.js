@@ -1,0 +1,1 @@
+import http from 'k6/http';import {check} from 'k6';export const options={vus:5,duration:'30s',thresholds:{http_req_failed:['rate<0.01']}};export default function(){check(http.get('http://localhost:8080/api/products'),{'status 200':r=>r.status===200});}

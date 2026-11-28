@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16.8-alpine
+    environment:
+      POSTGRES_USER: inventory_admin
+      POSTGRES_DB: inventory
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run setup}
+      APP_PASSWORD: ${APP_PASSWORD:?run setup}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./db/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    ports: ['127.0.0.1:5433:5432']
+    healthcheck:
+      test: ['CMD-SHELL','pg_isready -U inventory_admin -d inventory -h 127.0.0.1']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  api:
+    image: inventory03-api:${RELEASE:-local}
+    build: ./backend
+    environment:
+      DATABASE_URL: postgres://inventory_app:${APP_PASSWORD}@db:5432/inventory?sslmode=disable
+      WRITE_KEY: ${WRITE_KEY}
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    image: inventory03-web:${RELEASE:-local}
+    build: ./frontend
+    ports: ['127.0.0.1:8080:8080']
+    depends_on: [api]
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    profiles: [monitoring]
+    volumes: ['./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro']
+    ports: ['127.0.0.1:9090:9090']
+  grafana:
+    image: grafana/grafana:11.5.2
+    profiles: [monitoring]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+    volumes: ['./monitoring/datasource.yml:/etc/grafana/provisioning/datasources/default.yml:ro']
+    ports: ['127.0.0.1:3000:3000']
+volumes:
+  data:
