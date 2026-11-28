@@ -1,0 +1,38 @@
+services:
+  couchdb:
+    image: couchdb:3.4.3
+    environment:
+      COUCHDB_USER: ${COUCH_USER:?run setup}
+      COUCHDB_PASSWORD: ${COUCH_PASSWORD:?run setup}
+    ports: ["127.0.0.1:5984:5984"]
+    volumes: ["couchdata:/opt/couchdb/data", "./single-node.ini:/opt/couchdb/etc/local.d/single-node.ini:ro"]
+  redis:
+    image: redis:7.4.5-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+  api:
+    build: ./backend
+    environment:
+      COUCH_URL: http://couchdb:5984
+      COUCH_USER: ${COUCH_USER}
+      COUCH_PASSWORD: ${COUCH_PASSWORD}
+      REDIS_ADDR: redis:6379
+      LAB_KEY: ${LAB_KEY:?run setup}
+    depends_on: [couchdb, redis]
+  web:
+    build: ./frontend
+    ports: ["127.0.0.1:8080:80"]
+    depends_on: [api]
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: [monitoring]
+    volumes: ["./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    image: grafana/grafana:12.1.0
+    profiles: [monitoring]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?run setup}
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: ["./monitoring/datasource.yml:/etc/grafana/provisioning/datasources/default.yml:ro"]
+volumes:
+  couchdata:

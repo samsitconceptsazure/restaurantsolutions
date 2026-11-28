@@ -1,0 +1,6 @@
+# Evidence mapping (28 November 2026)
+- NCR Voyix principal engineer, Chennai: https://in.linkedin.com/jobs/view/principal-software-engineer-at-ncr-voyix-4494630350 — product-specific recruitment describes Go services, React/TypeScript, CouchDB, Redis and container orchestration for convenience/fuel POS. Our single Go API and Compose lab are training simplifications; not the internal architecture.
+- https://www.ncr.com/platform — official commerce platform describes edge execution and operation through connectivity disruptions. We implement local checkout without WAN dependency, not the proprietary edge runtime.
+- https://www.ncr.com/platform/open-platform-enablers/voyix-edge — official edge overview supports local execution and centralized operations as learning goals. Centralized fleet management deferred.
+- Prometheus/Grafana, shared lab key, mock payment, synthetic prices, integer tax, cache TTL, idempotency design, specific software versions and GitHub workflow are selected educational implementations, not verified internal configurations.
+- .NET, AI, data lakehouse, Kubernetes/Helm/Terraform and cloud deployments deferred to their dedicated projects. No cloud region or quota applies here.
